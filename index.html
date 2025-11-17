@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jam Dunia 🌍</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.9);
+            font-size: 1.2em;
+            margin-bottom: 40px;
+        }
+
+        .clocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .clock-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .clock-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcf7f, #4ecdc4, #a29bfe);
+        }
+
+        .clock-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+
+        .city-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #2d3436;
+            margin-bottom: 5px;
+        }
+
+        .country {
+            font-size: 0.9em;
+            color: #636e72;
+            margin-bottom: 15px;
+        }
+
+        .time-display {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .date-display {
+            font-size: 1em;
+            color: #636e72;
+            margin-bottom: 5px;
+        }
+
+        .timezone {
+            font-size: 0.85em;
+            color: #95a5a6;
+            font-style: italic;
+        }
+
+        .emoji {
+            font-size: 2em;
+            float: right;
+        }
+
+        .clock-card {
+            cursor: pointer;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 2em;
+            color: #95a5a6;
+            cursor: pointer;
+            transition: color 0.3s;
+            background: none;
+            border: none;
+        }
+
+        .close-btn:hover {
+            color: #e74c3c;
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .modal-emoji {
+            font-size: 4em;
+            margin-bottom: 10px;
+        }
+
+        .modal-city {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2d3436;
+            margin-bottom: 5px;
+        }
+
+        .modal-country {
+            font-size: 1.2em;
+            color: #636e72;
+        }
+
+        .info-grid {
+            display: grid;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .info-item {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .info-icon {
+            font-size: 2em;
+            min-width: 40px;
+        }
+
+        .info-content {
+            flex: 1;
+        }
+
+        .info-label {
+            font-size: 0.85em;
+            color: #636e72;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+
+        .info-value {
+            font-size: 1.1em;
+            color: #2d3436;
+            font-weight: bold;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .time-separator {
+            animation: pulse 2s infinite;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            
+            .clocks-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌍 Jam Dunia 🌏</h1>
+        <p class="subtitle">Waktu Real-time dari Berbagai Belahan Dunia</p>
+        
+        <div class="clocks-grid" id="clocksGrid"></div>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+            <div class="modal-header">
+                <div class="modal-emoji" id="modalEmoji"></div>
+                <div class="modal-city" id="modalCity"></div>
+                <div class="modal-country" id="modalCountry"></div>
+            </div>
+            <div class="info-grid" id="infoGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        const cities = [
+            { 
+                name: 'Jakarta', 
+                country: 'Indonesia', 
+                timezone: 'Asia/Jakarta', 
+                emoji: '🇮🇩',
+                capital: 'Jakarta',
+                currency: 'Rupiah (IDR)',
+                population: '10.6 juta',
+                language: 'Bahasa Indonesia',
+                fact: 'Kota terpadat di Asia Tenggara'
+            },
+            { 
+                name: 'Tokyo', 
+                country: 'Jepang', 
+                timezone: 'Asia/Tokyo', 
+                emoji: '🇯🇵',
+                capital: 'Tokyo',
+                currency: 'Yen (JPY)',
+                population: '14 juta',
+                language: 'Bahasa Jepang',
+                fact: 'Kota dengan GDP tertinggi di dunia'
+            },
+            { 
+                name: 'London', 
+                country: 'Inggris', 
+                timezone: 'Europe/London', 
+                emoji: '🇬🇧',
+                capital: 'London',
+                currency: 'Pound Sterling (GBP)',
+                population: '9 juta',
+                language: 'Bahasa Inggris',
+                fact: 'Pusat keuangan global'
+            },
+            { 
+                name: 'New York', 
+                country: 'Amerika Serikat', 
+                timezone: 'America/New_York', 
+                emoji: '🇺🇸',
+                capital: 'Washington D.C.',
+                currency: 'Dollar (USD)',
+                population: '8.3 juta',
+                language: 'Bahasa Inggris',
+                fact: 'The Big Apple - Kota yang tidak pernah tidur'
+            },
+            { 
+                name: 'Paris', 
+                country: 'Prancis', 
+                timezone: 'Europe/Paris', 
+                emoji: '🇫🇷',
+                capital: 'Paris',
+                currency: 'Euro (EUR)',
+                population: '2.1 juta',
+                language: 'Bahasa Prancis',
+                fact: 'Kota Cahaya - Destinasi wisata paling populer'
+            },
+            { 
+                name: 'Dubai', 
+                country: 'UAE', 
+                timezone: 'Asia/Dubai', 
+                emoji: '🇦🇪',
+                capital: 'Abu Dhabi',
+                currency: 'Dirham (AED)',
+                population: '3.6 juta',
+                language: 'Bahasa Arab',
+                fact: 'Memiliki gedung tertinggi di dunia - Burj Khalifa'
+            },
+            { 
+                name: 'Sydney', 
+                country: 'Australia', 
+                timezone: 'Australia/Sydney', 
+                emoji: '🇦🇺',
+                capital: 'Canberra',
+                currency: 'Dollar Australia (AUD)',
+                population: '5.3 juta',
+                language: 'Bahasa Inggris',
+                fact: 'Terkenal dengan Sydney Opera House'
+            },
+            { 
+                name: 'Singapore', 
+                country: 'Singapura', 
+                timezone: 'Asia/Singapore', 
+                emoji: '🇸🇬',
+                capital: 'Singapore',
+                currency: 'Dollar Singapura (SGD)',
+                population: '5.7 juta',
+                language: 'Inggris, Mandarin, Melayu, Tamil',
+                fact: 'Negara-kota dengan ekonomi paling kompetitif'
+            },
+            { 
+                name: 'Seoul', 
+                country: 'Korea Selatan', 
+                timezone: 'Asia/Seoul', 
+                emoji: '🇰🇷',
+                capital: 'Seoul',
+                currency: 'Won (KRW)',
+                population: '9.7 juta',
+                language: 'Bahasa Korea',
+                fact: 'Pusat K-Pop dan teknologi'
+            },
+            { 
+                name: 'Berlin', 
+                country: 'Jerman', 
+                timezone: 'Europe/Berlin', 
+                emoji: '🇩🇪',
+                capital: 'Berlin',
+                currency: 'Euro (EUR)',
+                population: '3.7 juta',
+                language: 'Bahasa Jerman',
+                fact: 'Kota dengan sejarah Tembok Berlin'
+            },
+            { 
+                name: 'Mumbai', 
+                country: 'India', 
+                timezone: 'Asia/Kolkata', 
+                emoji: '🇮🇳',
+                capital: 'New Delhi',
+                currency: 'Rupee (INR)',
+                population: '20.4 juta',
+                language: 'Hindi, Marathi, Inggris',
+                fact: 'Pusat industri film Bollywood'
+            },
+            { 
+                name: 'Los Angeles', 
+                country: 'Amerika Serikat', 
+                timezone: 'America/Los_Angeles', 
+                emoji: '🌴',
+                capital: 'Washington D.C.',
+                currency: 'Dollar (USD)',
+                population: '4 juta',
+                language: 'Bahasa Inggris',
+                fact: 'Rumah Hollywood dan industri hiburan'
+            }
+        ];
+
+        function updateClocks() {
+            const grid = document.getElementById('clocksGrid');
+            grid.innerHTML = '';
+
+            cities.forEach(city => {
+                const now = new Date();
+                
+                const timeStr = now.toLocaleTimeString('id-ID', {
+                    timeZone: city.timezone,
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false
+                });
+
+                const dateStr = now.toLocaleDateString('id-ID', {
+                    timeZone: city.timezone,
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+
+                const card = document.createElement('div');
+                card.className = 'clock-card';
+                card.onclick = () => openModal(city);
+                card.innerHTML = `
+                    <span class="emoji">${city.emoji}</span>
+                    <div class="city-name">${city.name}</div>
+                    <div class="country">${city.country}</div>
+                    <div class="time-display">${timeStr}</div>
+                    <div class="date-display">${dateStr}</div>
+                    <div class="timezone">${city.timezone}</div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+
+        function openModal(city) {
+            const modal = document.getElementById('modal');
+            document.getElementById('modalEmoji').textContent = city.emoji;
+            document.getElementById('modalCity').textContent = city.name;
+            document.getElementById('modalCountry').textContent = city.country;
+            
+            const infoGrid = document.getElementById('infoGrid');
+            infoGrid.innerHTML = `
+                <div class="info-item">
+                    <div class="info-icon">🏛️</div>
+                    <div class="info-content">
+                        <div class="info-label">Ibu Kota</div>
+                        <div class="info-value">${city.capital}</div>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon">💰</div>
+                    <div class="info-content">
+                        <div class="info-label">Mata Uang</div>
+                        <div class="info-value">${city.currency}</div>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon">👥</div>
+                    <div class="info-content">
+                        <div class="info-label">Populasi</div>
+                        <div class="info-value">${city.population}</div>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon">🗣️</div>
+                    <div class="info-content">
+                        <div class="info-label">Bahasa</div>
+                        <div class="info-value">${city.language}</div>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-icon">✨</div>
+                    <div class="info-content">
+                        <div class="info-label">Fakta Menarik</div>
+                        <div class="info-value">${city.fact}</div>
+                    </div>
+                </div>
+            `;
+            
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            modal.classList.remove('active');
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('modal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        updateClocks();
+        setInterval(updateClocks, 1000);
+    </script>
+</body>
+</html>
