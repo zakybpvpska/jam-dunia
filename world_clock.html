@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jam Dunia 🌍</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.9);
+            font-size: 1.2em;
+            margin-bottom: 40px;
+        }
+
+        .clocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .clock-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .clock-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcf7f, #4ecdc4, #a29bfe);
+        }
+
+        .clock-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+
+        .city-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #2d3436;
+            margin-bottom: 5px;
+        }
+
+        .country {
+            font-size: 0.9em;
+            color: #636e72;
+            margin-bottom: 15px;
+        }
+
+        .time-display {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .date-display {
+            font-size: 1em;
+            color: #636e72;
+            margin-bottom: 5px;
+        }
+
+        .timezone {
+            font-size: 0.85em;
+            color: #95a5a6;
+            font-style: italic;
+        }
+
+        .emoji {
+            font-size: 2em;
+            float: right;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .time-separator {
+            animation: pulse 2s infinite;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            
+            .clocks-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌍 Jam Dunia 🌏</h1>
+        <p class="subtitle">Waktu Real-time dari Berbagai Belahan Dunia</p>
+        
+        <div class="clocks-grid" id="clocksGrid"></div>
+    </div>
+
+    <script>
+        const cities = [
+            { name: 'Jakarta', country: 'Indonesia', timezone: 'Asia/Jakarta', emoji: '🇮🇩' },
+            { name: 'Tokyo', country: 'Jepang', timezone: 'Asia/Tokyo', emoji: '🇯🇵' },
+            { name: 'London', country: 'Inggris', timezone: 'Europe/London', emoji: '🇬🇧' },
+            { name: 'New York', country: 'Amerika Serikat', timezone: 'America/New_York', emoji: '🇺🇸' },
+            { name: 'Paris', country: 'Prancis', timezone: 'Europe/Paris', emoji: '🇫🇷' },
+            { name: 'Dubai', country: 'UAE', timezone: 'Asia/Dubai', emoji: '🇦🇪' },
+            { name: 'Sydney', country: 'Australia', timezone: 'Australia/Sydney', emoji: '🇦🇺' },
+            { name: 'Singapore', country: 'Singapura', timezone: 'Asia/Singapore', emoji: '🇸🇬' },
+            { name: 'Seoul', country: 'Korea Selatan', timezone: 'Asia/Seoul', emoji: '🇰🇷' },
+            { name: 'Berlin', country: 'Jerman', timezone: 'Europe/Berlin', emoji: '🇩🇪' },
+            { name: 'Mumbai', country: 'India', timezone: 'Asia/Kolkata', emoji: '🇮🇳' },
+            { name: 'Los Angeles', country: 'Amerika Serikat', timezone: 'America/Los_Angeles', emoji: '🌴' }
+        ];
+
+        function updateClocks() {
+            const grid = document.getElementById('clocksGrid');
+            grid.innerHTML = '';
+
+            cities.forEach(city => {
+                const now = new Date();
+                
+                const timeStr = now.toLocaleTimeString('id-ID', {
+                    timeZone: city.timezone,
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false
+                });
+
+                const dateStr = now.toLocaleDateString('id-ID', {
+                    timeZone: city.timezone,
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+
+                const card = document.createElement('div');
+                card.className = 'clock-card';
+                card.innerHTML = `
+                    <span class="emoji">${city.emoji}</span>
+                    <div class="city-name">${city.name}</div>
+                    <div class="country">${city.country}</div>
+                    <div class="time-display">${timeStr}</div>
+                    <div class="date-display">${dateStr}</div>
+                    <div class="timezone">${city.timezone}</div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+
+        updateClocks();
+        setInterval(updateClocks, 1000);
+    </script>
+</body>
+</html>
